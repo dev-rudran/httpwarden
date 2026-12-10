@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from httpwarden.models import TargetResult
 
-_PASS_MARK = "PASS"
+_PASS_MARK = "PASS"  # nosec B105
 _FAIL_MARK = "FAIL"
 
 
