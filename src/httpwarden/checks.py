@@ -32,6 +32,7 @@ def _get_header(headers: dict[str, str], name: str) -> str | None:
 
 
 def check_csp(headers: dict[str, str]) -> Finding:
+    """Check Content-Security-Policy for presence and unsafe directives."""
     value = _get_header(headers, "Content-Security-Policy")
     if value is None:
         return Finding(
@@ -86,6 +87,7 @@ def check_csp(headers: dict[str, str]) -> Finding:
 
 
 def check_hsts(headers: dict[str, str], is_https: bool) -> Finding:
+    """Check Strict-Transport-Security on HTTPS responses."""
     if not is_https:
         return Finding(
             "hsts",
