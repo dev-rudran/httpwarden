@@ -207,6 +207,18 @@ def check_frame_protection(headers: dict[str, str]) -> Finding:
     )
 
 
+_REFERRER_POLICY_TOKENS = {
+    "no-referrer",
+    "no-referrer-when-downgrade",
+    "same-origin",
+    "origin",
+    "strict-origin",
+    "origin-when-cross-origin",
+    "strict-origin-when-cross-origin",
+    "unsafe-url",
+}
+
+
 def check_referrer_policy(headers: dict[str, str]) -> Finding:
     value = _get_header(headers, "Referrer-Policy")
     weak_values = {"unsafe-url", ""}
@@ -219,7 +231,12 @@ def check_referrer_policy(headers: dict[str, str]) -> Finding:
             "No Referrer-Policy header was sent.",
             OWASP_REF,
         )
-    if value.strip().lower() in weak_values:
+    # Per the W3C Referrer Policy spec, a comma-separated list is allowed and
+    # browsers apply the last token they recognise, so evaluate that one.
+    tokens = [t.strip().lower() for t in value.split(",")]
+    known = [t for t in tokens if t in _REFERRER_POLICY_TOKENS]
+    effective = known[-1] if known else ""
+    if effective in weak_values:
         return Finding(
             "referrer-policy",
             "Referrer-Policy",

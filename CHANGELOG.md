@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Referrer-Policy check now handles comma-separated fallback lists and
+  evaluates the last recognised token, as browsers do. Previously a value
+  like `no-referrer, unsafe-url` passed. Unknown-only values are flagged.
+  125 tests.
+
 ## 0.1.0
 
 Initial release.
