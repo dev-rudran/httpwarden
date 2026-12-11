@@ -255,23 +255,27 @@ class TestGetHeaderHelper:
 
 def test_referrer_policy_list_uses_last_known_token_weak():
     from httpwarden.checks import check_referrer_policy
+
     f = check_referrer_policy({"Referrer-Policy": "no-referrer, unsafe-url"})
     assert not f.passed
 
 
 def test_referrer_policy_list_uses_last_known_token_strong():
     from httpwarden.checks import check_referrer_policy
+
     f = check_referrer_policy({"Referrer-Policy": "unsafe-url, strict-origin-when-cross-origin"})
     assert f.passed
 
 
 def test_referrer_policy_ignores_unknown_trailing_token():
     from httpwarden.checks import check_referrer_policy
+
     f = check_referrer_policy({"Referrer-Policy": "no-referrer, bogus-value"})
     assert f.passed
 
 
 def test_referrer_policy_only_unknown_tokens_is_weak():
     from httpwarden.checks import check_referrer_policy
+
     f = check_referrer_policy({"Referrer-Policy": "bogus-value"})
     assert not f.passed
