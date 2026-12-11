@@ -63,6 +63,7 @@ def run_header_checks(
         checks.check_frame_protection(headers),
         checks.check_referrer_policy(headers),
         checks.check_permissions_policy(headers),
+        checks.check_coop(headers),
         checks.check_server_leak(headers),
         checks.check_cookies(raw_set_cookie),
     ]

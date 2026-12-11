@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New Cross-Origin-Opener-Policy check (low severity). Passes for
+  `same-origin`, `same-origin-allow-popups` and `noopener-allow-popups`.
+  131 tests.
 - Referrer-Policy check now handles comma-separated fallback lists and
   evaluates the last recognised token, as browsers do. Previously a value
   like `no-referrer, unsafe-url` passed. Unknown-only values are flagged.

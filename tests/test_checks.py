@@ -170,6 +170,32 @@ class TestCheckPermissionsPolicy:
         assert finding.passed is True
 
 
+class TestCheckCoop:
+    def test_missing_fails(self):
+        assert checks.check_coop({}).passed is False
+
+    def test_same_origin_passes(self):
+        assert checks.check_coop({"Cross-Origin-Opener-Policy": "same-origin"}).passed is True
+
+    def test_allow_popups_passes_case_insensitive_header(self):
+        f = checks.check_coop({"cross-origin-opener-policy": "Same-Origin-Allow-Popups"})
+        assert f.passed is True
+
+    def test_params_are_ignored(self):
+        f = checks.check_coop({"Cross-Origin-Opener-Policy": 'same-origin; report-to="coop"'})
+        assert f.passed is True
+
+    def test_unsafe_none_fails(self):
+        f = checks.check_coop({"Cross-Origin-Opener-Policy": "unsafe-none"})
+        assert f.passed is False
+        assert "unsafe-none" in f.message
+
+    def test_unknown_token_fails(self):
+        f = checks.check_coop({"Cross-Origin-Opener-Policy": "same-site"})
+        assert f.passed is False
+        assert "not recognised" in f.message
+
+
 class TestCheckServerLeak:
     def test_no_headers_passes(self):
         finding = checks.check_server_leak({})

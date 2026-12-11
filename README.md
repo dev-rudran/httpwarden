@@ -21,6 +21,8 @@ Observatory or SSL Labs.
   CSP `frame-ancestors` directive.
 - `Referrer-Policy`, flagging missing or `unsafe-url` values.
 - `Permissions-Policy` presence.
+- `Cross-Origin-Opener-Policy` (fails when missing, `unsafe-none`, or an
+  unrecognised value; parameters like `report-to` are ignored).
 - `Server`/`X-Powered-By` disclosure of version strings.
 - `Set-Cookie` flags: `Secure`, `HttpOnly`, `SameSite` (including the
   `SameSite=None` requires `Secure` rule), checked per-cookie across

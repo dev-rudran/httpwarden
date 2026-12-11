@@ -279,6 +279,47 @@ def check_permissions_policy(headers: dict[str, str]) -> Finding:
     )
 
 
+_COOP_ISOLATING = ("same-origin", "same-origin-allow-popups", "noopener-allow-popups")
+
+
+def check_coop(headers: dict[str, str]) -> Finding:
+    """Cross-Origin-Opener-Policy: isolate the browsing context group.
+
+    Per MDN, COOP is a structured header whose token may be followed by
+    parameters (e.g. ``same-origin; report-to="coop"``). ``unsafe-none`` is
+    the browser default and offers no isolation, so it is treated like a
+    missing header. Unrecognised tokens are ignored by browsers and fail.
+    """
+    value = _get_header(headers, "Cross-Origin-Opener-Policy")
+    rule, title = "coop", "Cross-Origin-Opener-Policy"
+    if value is None:
+        return Finding(
+            rule,
+            title,
+            False,
+            Severity.LOW,
+            "No Cross-Origin-Opener-Policy header was sent; cross-origin "
+            "windows can keep a reference to this page (XS-Leaks).",
+            OWASP_REF,
+        )
+    token = value.split(";", 1)[0].strip().strip('"').lower()
+    if token in _COOP_ISOLATING:
+        return Finding(
+            rule,
+            title,
+            True,
+            Severity.LOW,
+            f"Cross-Origin-Opener-Policy is {token}.",
+            OWASP_REF,
+            {"value": value},
+        )
+    if token in ("unsafe-none",):
+        detail = "Cross-Origin-Opener-Policy is unsafe-none, which disables isolation."
+    else:
+        detail = f"Cross-Origin-Opener-Policy value {token!r} is not recognised by browsers."
+    return Finding(rule, title, False, Severity.LOW, detail, OWASP_REF, {"value": value})
+
+
 def check_server_leak(headers: dict[str, str]) -> Finding:
     server = _get_header(headers, "Server")
     powered_by = _get_header(headers, "X-Powered-By")
